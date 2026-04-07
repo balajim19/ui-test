@@ -1,22 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { onFeatureFlagChange, isFeatureEnabled } from '../services/FeatureToggle';
-
-const FLAG_KEY = 'wxp-user-level-tnc';
+import { FT } from '../services/FeatureToggle';
 
 function LandingPage() {
   const [showButton, setShowButton] = useState(false);
 
   useEffect(() => {
-    // Set initial flag value on page load
-    const initialValue = isFeatureEnabled(FLAG_KEY, false);
+    // One-time flag evaluation on page load.
+    const initialValue = FT('wxp-user-level-tnc');
     setShowButton(initialValue);
-
-    // Subscribe to flag changes
-    const unsubscribe = onFeatureFlagChange(FLAG_KEY, (value) => {
-      setShowButton(value);
-    });
-
-    return unsubscribe;
   }, []);
 
   return (
@@ -35,7 +26,7 @@ function LandingPage() {
         </button>
       ) : (
         <p style={styles.flagOffText}>
-          (Feature button is hidden — enable the <strong>"{FLAG_KEY}"</strong> flag in LaunchDarkly to show it)
+          (Feature button is hidden — enable the <strong>"wxp-user-level-tnc"</strong> flag in LaunchDarkly to show it)
         </p>
       )}
     </div>

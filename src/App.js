@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { asyncWithLDProvider, useLDClient } from 'launchdarkly-react-client-sdk';
-import { initializeFeatureToggle } from './services/FeatureToggle';
+import { useLDClient } from 'launchdarkly-react-client-sdk';
+import { initializeFeatureToggle, initLaunchDarkly } from './services/FeatureToggle';
 import LandingPage from './components/LandingPage';
 
 function App() {
@@ -9,27 +9,9 @@ function App() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const initLaunchDarkly = async () => {
+    const initializeProvider = async () => {
       try {
-        const response = await fetch('/config.json');
-        if (!response.ok) {
-          throw new Error(`Failed to load config.json: ${response.status}`);
-        }
-        const config = await response.json();
-        const clientSideId = config.launchDarkly.clientSideId;
-
-        const Provider = await asyncWithLDProvider({
-          clientSideID: clientSideId,
-          context: {
-            kind: 'user',
-            key: 'anonymous-user',
-            anonymous: true,
-          },
-          options: {
-            bootstrap: 'localStorage',
-          },
-        });
-
+        const Provider = await initLaunchDarkly();
         setLDProvider(() => Provider);
       } catch (err) {
         setError(err.message);
@@ -38,7 +20,7 @@ function App() {
       }
     };
 
-    initLaunchDarkly();
+    initializeProvider();
   }, []);
 
   if (loading) {
