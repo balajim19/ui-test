@@ -2,12 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { FT } from '../services/FeatureToggle';
 
 function LandingPage() {
-  const [showButton, setShowButton] = useState(false);
+  const [showFeatureButton, setShowFeatureButton] = useState(false);
+  const [showRemoveButton, setShowRemoveButton] = useState(false);
 
   useEffect(() => {
     // One-time flag evaluation on page load.
-    const initialValue = FT('wxp-user-level-tnc');
-    setShowButton(initialValue);
+    const initialFeatureButtonValue = FT('wxp-user-level-tnc');
+    setShowFeatureButton(initialFeatureButtonValue);
+    
+    const initialRemoveButtonValue = FT('partner-user-level-tnc');
+    setShowRemoveButton(initialRemoveButtonValue);
   }, []);
 
   return (
@@ -17,18 +21,24 @@ function LandingPage() {
         This page uses LaunchDarkly to control feature visibility.
       </p>
 
-      {showButton ? (
+      {showFeatureButton && 
         <button
+          id='feature-button'
           style={styles.button}
           onClick={() => alert('Feature button clicked!')}
         >
-          Feature Button
+          User Level T&C
         </button>
-      ) : (
-        <p style={styles.flagOffText}>
-          (Feature button is hidden — enable the <strong>"wxp-user-level-tnc"</strong> flag in LaunchDarkly to show it)
-        </p>
-      )}
+      }
+      {showRemoveButton && 
+        <button
+          id='remove-button'
+          style={styles.button}
+          onClick={() => alert('Remove button clicked!')}
+        >
+          Partner Level T&C
+        </button>
+      }
     </div>
   );
 }
